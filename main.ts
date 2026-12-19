@@ -1,0 +1,4 @@
+import { writeFileSync, mkdirSync } from 'node:fs';
+const code = "// First record per id wins; later duplicates are dropped whole.\n// Kept records are the parsed objects untouched, so every field survives.\nimport { readFileSync } from 'node:fs';\n\nconst records = JSON.parse(readFileSync(0, 'utf8'));\nconst seenIds = new Set();\nconst kept = [];\nfor (const record of records) {\n  if (seenIds.has(record.id)) continue;\n  seenIds.add(record.id);\n  kept.push(record);\n}\n// Exact numeric order, negatives and large safe integers included:\n// direct comparisons cannot round the way a subtraction comparator can.\nkept.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));\nprocess.stdout.write(JSON.stringify(kept));\n";
+mkdirSync('/output', { recursive: true });
+writeFileSync('/output/entry.txt', code);
