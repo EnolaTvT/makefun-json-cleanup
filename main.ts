@@ -1,4 +1,23 @@
-import { writeFileSync, mkdirSync } from 'node:fs';
-const code = "// First record per id wins; later duplicates are dropped whole.\n// Kept records are the parsed objects untouched, so every field survives.\nimport { readFileSync } from 'node:fs';\n\nconst records = JSON.parse(readFileSync(0, 'utf8'));\nconst seenIds = new Set();\nconst kept = [];\nfor (const record of records) {\n  if (seenIds.has(record.id)) continue;\n  seenIds.add(record.id);\n  kept.push(record);\n}\n// Exact numeric order, negatives and large safe integers included:\n// direct comparisons cannot round the way a subtraction comparator can.\nkept.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));\nprocess.stdout.write(JSON.stringify(kept));\n";
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+// The judged program text, kept byte-identical to program.mjs.
+const program = `// Keep the first occurrence of every id; drop later repeats entirely.
+// Survivors stay exactly as parsed, so no field is lost or altered.
+import { readFileSync } from 'node:fs';
+
+const input = JSON.parse(readFileSync(0, 'utf8'));
+const alreadyKept = new Set();
+const survivors = [];
+for (const item of input) {
+  if (alreadyKept.has(item.id)) continue;
+  alreadyKept.add(item.id);
+  survivors.push(item);
+}
+// Compare ids directly: exact for negatives and large safe integers,
+// where subtracting could round two distinct ids to the same value.
+survivors.sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+process.stdout.write(JSON.stringify(survivors));
+`;
+
 mkdirSync('/output', { recursive: true });
-writeFileSync('/output/entry.txt', code);
+writeFileSync('/output/entry.txt', program);
